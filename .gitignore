@@ -37,3 +37,11 @@ ENV/
 
 # Environment variables
 .env
+
+# Notebooks and test caches
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Exports of your own data
+daily-tracker-*.json
+daily-tracker-*.csv

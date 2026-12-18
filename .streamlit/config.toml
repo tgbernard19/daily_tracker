@@ -1,0 +1,6 @@
+[browser]
+# A personal diary should not phone home.
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

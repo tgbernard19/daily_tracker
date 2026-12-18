@@ -1,33 +1,30 @@
+"""FastAPI application."""
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from .api.endpoints import daily_entry
+
+from .api import data, entries, meals
+from .migrate import upgrade_database
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    upgrade_database()
+    yield
+
 
 app = FastAPI(
     title="Daily Tracker API",
-    description="API for tracking daily metrics and generating insights",
-    version="1.0.0"
+    description="Log one entry a day, log meals, and see what the data can and cannot say.",
+    version="2.0.0",
+    lifespan=lifespan,
 )
 
-# Add CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins for development
-    allow_credentials=True,
-    allow_methods=["*"],  # Allows all methods
-    allow_headers=["*"],  # Allows all headers
-)
+app.include_router(entries.router, prefix="/api/daily-entries", tags=["daily entries"])
+app.include_router(meals.router, prefix="/api/meals", tags=["meals"])
+app.include_router(data.router, prefix="/api", tags=["data"])
 
-# Include routers
-app.include_router(
-    daily_entry.router,
-    prefix="/api/daily-entries",
-    tags=["daily-entries"]
-)
 
-@app.get("/")
-async def root():
-    return {"message": "Welcome to the Daily Tracker API"}
-
-@app.get("/health")
-async def health_check():
+@app.get("/health", tags=["meta"])
+def health_check():
     return {"status": "healthy"}
